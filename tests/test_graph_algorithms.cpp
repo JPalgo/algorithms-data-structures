@@ -141,6 +141,15 @@ void check_dijkstra(bool matrix) {
 
     auto negative = build(matrix, 2, true, {{0, 1, -3}});
     CHECK_THROWS_AS(ads::dijkstra(*negative, 0), std::invalid_argument);
+
+    // Path lengths that would reach `infinity` are rejected instead of overflowing.
+    constexpr ads::Weight huge = ads::infinity - 1;
+    auto fits = build(matrix, 2, true, {{0, 1, huge}});
+    CHECK_EQ(ads::dijkstra(*fits, 0).distance[1], huge);
+    auto overflowing = build(matrix, 3, true, {{0, 1, huge}, {1, 2, 5}});
+    CHECK_THROWS_AS(ads::dijkstra(*overflowing, 0), std::overflow_error);
+    auto at_marker = build(matrix, 2, true, {{0, 1, ads::infinity}});
+    CHECK_THROWS_AS(ads::dijkstra(*at_marker, 0), std::overflow_error);
 }
 
 }  // namespace

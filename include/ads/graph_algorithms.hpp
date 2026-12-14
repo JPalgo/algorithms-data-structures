@@ -82,7 +82,7 @@ inline void dfs_from(const Graph& graph, Vertex root, std::vector<bool>& visited
             visited[v] = true;
             result.parent[v] = parent;
             result.preorder.push_back(v);
-            stack.push({v, graph.out_neighbors(v), 0});  // invalidates `frame`
+            stack.push({v, graph.out_neighbors(v), 0});  // `frame` stays valid (nodes are heap-allocated) but is no longer the top
         }
     }
 }
@@ -156,7 +156,9 @@ struct ShortestPaths {
 /// Dijkstra's algorithm with a binary-heap priority queue and lazy deletion
 /// (stale queue entries are skipped instead of decreasing keys):
 /// O((V + E) log V) with adjacency lists. Throws std::invalid_argument if it meets a
-/// negative edge weight (so only weights reachable from `source` are checked).
+/// negative edge weight (so only weights reachable from `source` are checked) and
+/// std::overflow_error if a path length would reach `infinity` (INT64_MAX), which
+/// doubles as the "unreachable" marker.
 inline ShortestPaths dijkstra(const Graph& graph, Vertex source) {
     if (source >= graph.vertex_count()) {
         throw std::out_of_range("dijkstra: source vertex out of range");
@@ -178,6 +180,9 @@ inline ShortestPaths dijkstra(const Graph& graph, Vertex source) {
         for (const Arc& arc : graph.out_arcs(u)) {
             if (arc.weight < 0) {
                 throw std::invalid_argument("dijkstra: negative edge weight");
+            }
+            if (arc.weight >= infinity - dist) {  // dist + weight would overflow or hit the marker
+                throw std::overflow_error("dijkstra: path length exceeds the representable range");
             }
             const Weight candidate = dist + arc.weight;
             if (candidate < result.distance[arc.to]) {
