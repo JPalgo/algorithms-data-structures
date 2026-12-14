@@ -18,7 +18,7 @@
 
 This repository collects the data structures and algorithms from my *Algorithms and Data Structures I/II* courses at Jagiellonian University, rewritten as a small reusable library. The original solutions were `int`-only programs that read commands from stdin; here every structure is a namespaced class template (`ads::`) with value semantics, proper exception safety and its own tests, and the command-line programs live on as thin demos in `examples/`.
 
-Nothing is pulled in from outside: no STL containers back the structures (only `std::vector` inside the heap, the hash table's bucket array and the graph's adjacency storage), and the tests run on a small framework (`tests/test_framework.hpp`) written for this repo.
+There are no external dependencies. The stacks, queues, list and hash chains are built from raw nodes and buffers rather than wrapping STL containers; `std::vector` is used only where plain contiguous storage is enough (the heap's array, the hash table's bucket array, the graph's adjacency storage) and for the sequences the algorithms return. The tests run on a small framework (`tests/test_framework.hpp`) written for this repo.
 
 ## Features
 
@@ -109,11 +109,11 @@ The structures are reused by the algorithms instead of reaching for the standard
 
 ## Tech stack
 
-C++20 (concepts, `std::construct_at`, `std::bit_ceil`), GNU Make, CMake, GitHub Actions. No third-party code.
+C++20 (concepts, `std::construct_at`, `std::bit_ceil`), GNU Make, CMake, GitHub Actions. No third-party libraries; the hash finaliser is the public-domain MurmurHash3 `fmix64` (credited in `hash_dict.hpp`).
 
 ## Getting started
 
-Requirements: a C++20 compiler and GNU Make, or CMake 3.16+. The library is header-only: add `include/` to your include path. I develop with GCC 15 (MinGW-w64 on Windows); CI uses the GCC that ships with `ubuntu-latest`. Clang and MSVC have not been tried.
+Requirements: a C++20 compiler and GNU Make, or CMake 3.20+. The library is header-only: add `include/` to your include path. I develop with GCC 15 (MinGW-w64 on Windows); CI uses the GCC that ships with `ubuntu-latest`. Clang and MSVC have not been tried.
 
 ```cpp
 #include "ads/graph.hpp"
@@ -154,7 +154,7 @@ echo '2 + 3 * (4 - 1)'   | build/bin/rpn_cli --eval     # 11
 echo '31 2 10 -5'        | build/bin/radix_cli           # sorted, one number per line
 build/bin/command_generator stack 1000 42 | build/bin/stack_cli --linked
 build/bin/graph_cli < examples/data/graph.txt            # degrees, BFS, DFS, topological sort, Dijkstra
-build/bin/dict_cli examples/data/words.txt <<< "house"   # dom
+echo house | build/bin/dict_cli examples/data/words.txt  # dom
 ```
 
 ## Testing
@@ -165,7 +165,7 @@ build/bin/ads_tests heap       # only the test cases whose name contains "heap"
 build/bin/ads_tests --list     # list the test cases
 ```
 
-The suite has 81 test cases. Besides example-based tests it uses:
+The suite has 82 test cases. Besides example-based tests it uses:
 
 - **model-based randomised tests** - every container is driven with thousands to tens of thousands of random operations and compared against `std::vector`, `std::deque` or `std::unordered_map`;
 - **differential tests** - the matrix and list graphs must agree under random edits; Dijkstra is checked against Bellman-Ford on random graphs; topological orders are validated edge by edge;

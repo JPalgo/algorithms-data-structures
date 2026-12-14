@@ -18,7 +18,7 @@ BUILD := build
 BIN := $(BUILD)/bin
 EXE := $(if $(findstring Windows,$(OS)),.exe,)
 
-HEADERS := $(wildcard include/ads/*.hpp)
+HEADERS := $(wildcard include/ads/*.hpp include/ads/detail/*.hpp)
 TEST_SOURCES := $(wildcard tests/test_*.cpp)
 TEST_OBJECTS := $(patsubst tests/%.cpp,$(BUILD)/tests/%.o,$(TEST_SOURCES))
 EXAMPLE_NAMES := stack_cli queue_cli list_cli rpn_cli radix_cli graph_cli dict_cli command_generator

@@ -10,8 +10,8 @@
 //   neighbors v      outgoing neighbours, and incoming ones for directed graphs
 //   bfs s            breadth-first order from s with hop counts
 //   dfs s            depth-first pre- and post-order from s
-//   topo             a topological order, or "cycle"
-//   dijkstra s       shortest distances from s
+//   topo             a topological order, or a note that the graph has a cycle
+//   dijkstra s       shortest distances from s, one "dist s->v" line per vertex
 //   path s t         a shortest path from s to t
 //
 // Usage:  graph_cli < examples/data/graph.txt
@@ -67,14 +67,16 @@ void run_query(const ads::Graph& graph, const std::string& line, std::ostream& o
     } else if (command == "topo") {
         const auto order = ads::topological_sort(graph);
         if (order) {
+            out << "topological order: ";
             print_list(out, *order);
         } else {
-            out << "cycle\n";
+            out << "no topological order: the graph has a cycle\n";
         }
     } else if (command == "dijkstra") {
-        const auto paths = ads::dijkstra(graph, cli::read<ads::Vertex>(words, "a source vertex"));
+        const auto source = cli::read<ads::Vertex>(words, "a source vertex");
+        const auto paths = ads::dijkstra(graph, source);
         for (ads::Vertex v = 0; v < graph.vertex_count(); ++v) {
-            out << v << ": ";
+            out << "dist " << source << "->" << v << ": ";
             if (paths.distance[v] == ads::infinity) {
                 out << "unreachable\n";
             } else {
@@ -85,6 +87,7 @@ void run_query(const ads::Graph& graph, const std::string& line, std::ostream& o
         const auto source = cli::read<ads::Vertex>(words, "a source vertex");
         const auto target = cli::read<ads::Vertex>(words, "a target vertex");
         const auto path = ads::path_to(ads::dijkstra(graph, source), target);
+        out << "path " << source << "->" << target << ": ";
         if (path.empty()) {
             out << "unreachable\n";
         } else {

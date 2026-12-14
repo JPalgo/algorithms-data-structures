@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.20)
 project(algorithms_data_structures VERSION 1.0.0 LANGUAGES CXX)
 
 option(ADS_BUILD_TESTS "Build the unit tests" ON)

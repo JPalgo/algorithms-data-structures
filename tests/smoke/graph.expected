@@ -9,11 +9,11 @@ in: 0 1
 4 (hops 3)
 preorder: 0 1 2 3 4 5
 postorder: 4 3 5 2 1 0
-0 1 2 3 5 4
-0: 0
-1: 7
-2: 9
-3: 20
-4: 26
-5: 11
-0 2 3 4
+topological order: 0 1 2 3 5 4
+dist 0->0: 0
+dist 0->1: 7
+dist 0->2: 9
+dist 0->3: 20
+dist 0->4: 26
+dist 0->5: 11
+path 0->4: 0 2 3 4

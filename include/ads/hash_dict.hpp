@@ -211,7 +211,7 @@ private:
         return n;
     }
 
-    // 64-bit finaliser (xor-shift / multiply), applied to the user hash.
+    // MurmurHash3 fmix64 finaliser (public domain), applied to the user hash.
     std::size_t scramble(const K& key) const {
         std::uint64_t x = static_cast<std::uint64_t>(hash_(key));
         x ^= x >> 33;
