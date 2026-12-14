@@ -38,8 +38,8 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-CI builds on ubuntu-latest with `-Wall -Wextra -Wpedantic -Werror`, runs the unit and smoke tests, and runs the tests again
-with AddressSanitizer + UBSan (`-DADS_SANITIZE=ON`, or `make sanitize` locally).
+CI uses the CMake build on ubuntu-latest with `-Wall -Wextra -Wpedantic -Werror`, runs the unit and smoke tests, and runs the tests again
+with AddressSanitizer + UBSan (`-DADS_SANITIZE=ON`; `make sanitize` works if your toolchain has the sanitizer runtimes).
 
 There are 82 test cases on a small test framework in `tests/test_framework.hpp`. Most containers are also tested with random
 operations against `std::vector` / `std::deque` / `std::unordered_map`, Dijkstra is compared with Bellman-Ford on random graphs,
@@ -51,15 +51,13 @@ Some demo runs:
 echo '2 + 3 * (4 - 1)' | build/bin/rpn_cli --eval     # 11
 echo '31 2 10 -5' | build/bin/radix_cli
 build/bin/graph_cli < examples/data/graph.txt
-build/bin/command_generator stack 1000 42 | build/bin/stack_cli --linked
 ```
 
 ## Complexity
 
 | Structure | Operation | Time |
 |---|---|---|
-| ArrayStack / ArrayQueue | push, pop | amortised O(1) |
-| LinkedStack / LinkedQueue | push, pop | O(1) |
+| stacks, queues | push, pop | O(1), amortised for the array versions |
 | DoublyLinkedList | push/pop at either end | O(1) |
 | DoublyLinkedList | `at(i)`, `insert_at`, `erase_at` | O(min(i, n - i)) |
 | HashDict | insert, find, erase | O(1) expected, O(n) worst |
