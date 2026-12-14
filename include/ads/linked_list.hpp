@@ -320,12 +320,16 @@ private:
         ++size_;
     }
 
+    // Detaches `node`, frees it and returns its value. The value is moved out
+    // first: if that move throws, the list is left untouched. (Returning the
+    // local relies on copy elision; a throwing move constructor at that point
+    // is the usual price of a pop() that returns by value.)
     T unlink(Links* node) {
+        Node* owned = static_cast<Node*>(node);
+        T value = std::move(owned->value);
         node->prev->next = node->next;
         node->next->prev = node->prev;
         --size_;
-        Node* owned = static_cast<Node*>(node);
-        T value = std::move(owned->value);
         delete owned;
         return value;
     }

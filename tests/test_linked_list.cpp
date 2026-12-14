@@ -306,3 +306,46 @@ TEST_CASE(list_copy_constructor_does_not_leak_when_an_element_copy_throws) {
         CHECK_EQ(Fragile::live, 0);
     }
 }
+
+namespace {
+
+// Copyable element whose move constructor can be told to throw.
+struct ThrowingMove {
+    static inline bool throw_on_move = false;
+
+    int value;
+
+    explicit ThrowingMove(int v) : value(v) {}
+    ThrowingMove(const ThrowingMove&) = default;
+    ThrowingMove(ThrowingMove&& other) : value(other.value) {
+        if (throw_on_move) {
+            throw 7;
+        }
+    }
+    ThrowingMove& operator=(const ThrowingMove&) = default;
+};
+
+}  // namespace
+
+TEST_CASE(list_removal_leaves_the_list_intact_when_moving_the_value_out_throws) {
+    ads::DoublyLinkedList<ThrowingMove> list;
+    for (int i = 0; i < 4; ++i) {
+        list.emplace(list.end(), i);
+    }
+
+    ThrowingMove::throw_on_move = true;
+    CHECK_THROWS_AS(list.pop_front(), int);
+    CHECK_THROWS_AS(list.pop_back(), int);
+    CHECK_THROWS_AS(list.erase_at(1), int);
+    ThrowingMove::throw_on_move = false;
+
+    CHECK_EQ(list.size(), 4);
+    std::vector<int> forward;
+    for (const ThrowingMove& item : list) {
+        forward.push_back(item.value);
+    }
+    CHECK((forward == std::vector<int>{0, 1, 2, 3}));
+    CHECK_EQ(list.pop_front().value, 0);
+    CHECK_EQ(list.erase_at(1).value, 2);
+    CHECK_EQ(list.size(), 2);
+}
